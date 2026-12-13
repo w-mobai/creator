@@ -1,1 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="创作家"><defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBF9F3"/><stop offset="1" stop-color="#F0ECE2"/></linearGradient><filter id="sh" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000" flood-opacity=".16"/></filter></defs><rect x="16" y="16" width="224" height="224" rx="26" fill="url(#bg)" filter="url(#sh)"/><rect x="16.5" y="16.5" width="223" height="223" rx="25.5" fill="none" stroke="rgba(28,30,27,.24)"/><g transform="translate(41.984 52.736) scale(6.72)"><path fill="#1C1E1B" d="M6 2H22V18H12.4A6.4 6.4 0 0 0 6 11.6Z"/><path fill="#B23A22" d="M2 18A4 4 0 1 0 10 18A4 4 0 1 0 2 18Z"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="创作家">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#292825"/>
+      <stop offset="100%" stop-color="#151412"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="52%" cy="50%" r="44%">
+      <stop offset="0%" stop-color="#98FF00" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#98FF00" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="prism" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#B4FF3B"/>
+      <stop offset="100%" stop-color="#7EE000"/>
+    </linearGradient>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000000" flood-opacity="0.34"/>
+    </filter>
+  </defs>
+  <rect x="16" y="16" width="224" height="224" rx="50" fill="url(#bg)" filter="url(#sh)"/>
+  <rect x="16" y="16" width="224" height="224" rx="50" fill="url(#glow)"/>
+  <rect x="17" y="17" width="222" height="222" rx="49" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
+  <g fill="none" stroke="#F2EFE9" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M56 100V72a16 16 0 0 1 16-16h28"/>
+    <path d="M156 56h28a16 16 0 0 1 16 16v28"/>
+    <path d="M200 156v28a16 16 0 0 1-16 16h-28"/>
+    <path d="M100 200H72a16 16 0 0 1-16-16v-28"/>
+  </g>
+  <path fill="url(#prism)" d="M106 96.5c0-6.2 6.8-10 12.1-6.8l51.2 31.5c5 3.1 5 10.5 0 13.6l-51.2 31.5c-5.3 3.2-12.1-.6-12.1-6.8V96.5Z"/>
+</svg>

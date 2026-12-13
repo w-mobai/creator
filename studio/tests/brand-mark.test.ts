@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { MarkIcon, markDot, markPath, markSpec } from '../src/icons/field-icons';
+import { BRAND_MARK_FRAME_PATHS, BRAND_MARK_PRISM_PATH, MarkIcon, markDot, markPath, markSpec } from '../src/icons/field-icons';
 import { ArticleIcon, DraftIcon, FolderMiniIcon, IndexCardMiniIcon, LightTableMiniIcon, ManuscriptMiniIcon, NoteIcon, NoteMiniIcon, QuoteIcon, SourceIcon, ThreadIcon, ProvenanceParagraphIcon, ProvenancePlayIcon } from '../src/icons/field-icons';
 import { attr, getBy, getByRole, queryAll } from './helpers/markup';
 
@@ -28,11 +28,14 @@ test('brand mark: each size and zoom draws the paper on whole device pixels with
   assert.deepEqual(markDot(28, 1), { cx: 7, cy: 21, r: 5 }, 'the welcome thread starts under the dot');
 });
 
-test('brand mark renders ink as currentColor and the dot from --brand-dot (mono fallback); server render uses 1x', () => {
+test('brand mark renders viewfinder frame in currentColor and play prism with --selection-ring fallback', () => {
   const html = renderToStaticMarkup(createElement(MarkIcon, { size: 24 }));
   assert.match(html, /viewBox="0 0 24 24"/);
-  assert.ok(html.includes(`d="${BRAND['24@1']}"`));
-  assert.match(html, /<circle cx="6" cy="18" r="4" style="fill:var\(--brand-dot, currentColor\)"/);
+  for (const d of BRAND_MARK_FRAME_PATHS) {
+    assert.ok(html.includes(`d="${d}"`), `missing frame corner ${d}`);
+  }
+  assert.ok(html.includes(`d="${BRAND_MARK_PRISM_PATH}"`));
+  assert.match(html, /style="fill:var\(--selection-ring, currentColor\)"/);
   assert.match(html, /aria-hidden="true"/);
 });
 

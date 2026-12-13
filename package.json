@@ -58,7 +58,7 @@
     "typescript": "7.0.2",
     "vite": "8.3.1"
   },
-  "description": "创作家 Creator — a local-first creative canvas for sources, notes and drafts",
+  "description": "创作家 Creator — macOS local-first video creation workspace for video canvas, local ASR transcripts, AI script breakdown, frame-by-frame shot analysis, and storyboards",
   "license": "MIT",
   "author": "Mobai",
   "engines": {

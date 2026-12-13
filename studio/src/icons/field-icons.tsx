@@ -85,13 +85,33 @@ function subscribeDpr(onChange: () => void) {
 /** 当前设备像素比（系统缩放或页面缩放改变时跟着变）；服务端渲染和测试里是 1。 */
 export const useDevicePixelRatio = () => useSyncExternalStore(subscribeDpr, currentDpr, () => 1);
 
+/** 标志「焦框视界」：象牙白取景框四角（currentColor）与核心霓虹绿播放棱镜（--selection-ring）。 */
+export const BRAND_MARK_FRAME_PATHS = [
+  'M3.5 8.5V5.5a2 2 0 0 1 2-2h3',
+  'M15.5 3.5h3a2 2 0 0 1 2 2v3',
+  'M20.5 15.5v3a2 2 0 0 1-2 2h-3',
+  'M8.5 20.5h-3a2 2 0 0 1-2-2v-3',
+] as const;
+
+export const BRAND_MARK_PRISM_PATH = 'M9.6 8.55a1 1 0 0 1 1.5-.86l5.65 3.45a1 1 0 0 1 0 1.72l-5.65 3.45a1 1 0 0 1-1.5-.86V8.55Z';
+
 export function MarkIcon({ size = 24, title, ...rest }: FieldIconProps) {
-  const spec = markSpec(size, useDevicePixelRatio());
-  const { n, x, y, s, r } = spec;
   return (
-    <svg width={size} height={size} viewBox={`0 0 ${n} ${n}`} fill="currentColor" focusable="false" aria-hidden={title ? undefined : true} role={title ? 'img' : undefined} aria-label={title} {...rest}>
-      <path d={markPath(spec)} />
-      <circle cx={x} cy={y + s} r={r} style={{ fill: 'var(--brand-dot, currentColor)' }} />
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      focusable="false"
+      aria-hidden={title ? undefined : true}
+      role={title ? 'img' : undefined}
+      aria-label={title}
+      {...rest}
+    >
+      <g stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+        {BRAND_MARK_FRAME_PATHS.map((d, index) => <path key={index} d={d} />)}
+      </g>
+      <path d={BRAND_MARK_PRISM_PATH} style={{ fill: 'var(--selection-ring, currentColor)' }} />
     </svg>
   );
 }
