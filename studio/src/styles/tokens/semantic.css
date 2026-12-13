@@ -1,0 +1,375 @@
+/* 创作家 · 纯暗光语义令牌（组件只引用语义令牌）。 */
+@layer tokens {
+/* ---------- 2. 语义层 semantic ---------- */
+:root {
+  /* 2.1 表面（亮度递增 = 层级） */
+  --bg-shell:        var(--p-desk-shell-dark);
+  --bg-shell-sunken: var(--p-desk-shell-sunken-dark);
+  --bg-panel:        var(--p-desk-panel-dark);
+  --bg-sidebar:      var(--bg-shell);
+  --bg-canvas:       var(--p-desk-desk-dark);
+  --bg-surface:      var(--p-night-mount);
+  --bg-paper:        var(--p-night-fair);
+  --bg-elevated:     var(--p-night-raised);
+  --bg-contextbar:   var(--p-night-bar);
+  --bg-sunken:       rgb(0 0 0 / .22);
+  --bg-hover:        rgb(255 255 255 / .06);
+  --bg-pressed:      rgb(255 255 255 / .10);
+  --bg-selected:     var(--paper-plain);
+  --bg-scrim:        rgb(6 6 5 / .76);
+  --bg-viewer:       var(--p-viewer);
+
+  --paper-plain:      var(--p-desk-plain-dark);
+  --paper-manuscript: var(--p-desk-manuscript-dark);
+  --paper-note:       var(--p-desk-note-dark);
+  --paper-jacket:     var(--p-desk-jacket-dark);
+  --paper-wall:       var(--p-desk-wall-dark);
+  --edge-ink:         var(--p-desk-edge-dark);
+
+  /* 2.2 文字与图标 */
+  --fg-1:          var(--p-desk-ink-dark);
+  --fg-2:          var(--p-desk-ink-2-dark);
+  --fg-3:          var(--p-desk-ink-3-dark);
+  --fg-icon:       var(--edge-ink);
+  --fg-disabled:   color-mix(in srgb, var(--fg-3) 55%, transparent);
+  --fg-on-solid:   var(--p-desk-desk-dark);
+  --fg-contextbar:   var(--fg-1);
+  --fg-contextbar-2: var(--fg-2);
+  --fg-transcript:   var(--fg-2);
+
+  /* 2.3 线 */
+  --border-hair:     rgb(255 255 255 / .08);
+  --border-strong:   rgb(255 255 255 / .14);
+  --border-inner-hi: rgb(255 255 255 / .05);
+
+  /* 2.4 画布 */
+  --canvas-grid-major: var(--p-night-grid);
+  --canvas-grid-minor: var(--p-night-grid-2);
+  --canvas-edge:       var(--edge-ink);
+  --canvas-edge-dim:   .3;
+  --canvas-lamp:       rgb(255 240 214 / .085);
+  --canvas-vignette:   rgb(0 0 0 / .34);
+
+  /* 2.5 角色色与选中绿色体系 */
+  --source-fg:          var(--p-cyan-300);
+  --source-solid:       var(--p-cyan-500);
+  --source-solid-hover: color-mix(in srgb, var(--source-solid) 88%, black);
+  --source-solid-press: color-mix(in srgb, var(--source-solid) 78%, black);
+  --source-on:          var(--p-cyan-on);
+  --source-line:        var(--p-cyan-400);
+  --source-wash:        var(--p-cyan-900);
+  --brand-dot:          var(--p-zhu-400);
+
+  --zhu:      var(--p-desk-stamp-dark);
+  --zhu-wash: rgb(236 95 69 / .14);
+  --hl:       rgb(227 207 74 / .85);
+  --tip-bg:   var(--fg-1);
+  --tip-fg:   var(--p-desk-desk-dark);
+
+  --rule-paper:      rgb(255 250 242 / .14);
+  --rule-paper-soft: rgb(255 250 242 / .07);
+  --frame-line:      rgb(255 250 242 / .13);
+  --paper-edge:      rgb(0 0 0 / .30);
+  --paper-top-hi:    rgb(255 255 255 / .07);
+  --paper-manuscript-hi: rgb(255 255 255 / .13);
+
+  --quote-bg:   var(--paper-plain);
+  --quote-rule: var(--rule-paper);
+
+  --note-bg:        var(--paper-note);
+  --note-fg:        var(--fg-2);
+  --note-border:    var(--paper-edge);
+  --note-crease:    rgb(0 0 0 / .32);
+  --note-crease-hi: rgb(255 255 255 / .07);
+
+  --draft-bg:           var(--paper-manuscript);
+  --draft-fg:           var(--fg-1);
+  --draft-sheet-1:      var(--p-desk-retired-2);
+  --draft-sheet-2:      var(--p-desk-retired-4);
+  --draft-sheet-border: rgb(255 255 255 / .08);
+
+  --selection-ring:           var(--p-lime-vivid);           /* 卡片选中主框：#98FF00 */
+  --frame-tag-bg:             rgb(255 145 55 / .5);
+  --frame-tag-fg:             var(--p-frame-tag-ink);
+  --frame-tag-radius:         3px;
+  --selection-line:           var(--p-lime-500);             /* 选中连线、多选虚线框、对齐辅助线 */
+  --selection-indicator:      var(--p-lime-400);             /* 侧栏指示条、吸附状态点 */
+  --selection-text:           var(--p-lime-300);             /* 激活图标与柔和强调字 */
+  --selection-wash:           rgb(152 255 0 / .10);          /* 微染色底 */
+  --selection-surface:        color-mix(in srgb, var(--paper-plain) 93%, var(--p-lime-vivid) 7%);
+  --selection-border-subtle:  rgb(152 255 0 / .26);
+  --selection-marquee-bg:     rgb(152 255 0 / .06);
+  --selection-marquee-border: rgb(152 255 0 / .48);
+  --selection-width:          1.5px;
+  --selection-gap:            var(--bg-canvas);
+  --marquee-bg:               var(--selection-marquee-bg);
+  --marquee-border:           var(--selection-marquee-border);
+
+  --focus-ring: var(--fg-1);
+  --focus-gap:  var(--bg-canvas);
+
+  --light-fg:   var(--p-light-300);
+  --light-wash: rgb(255 255 255 / .055);
+  --trace-walk: var(--p-light-150);
+  --trace-head: var(--p-light-50);
+  --trace-lift: rgb(255 255 255 / .08);
+
+  --status-danger-fg:      var(--fg-1);
+  --status-danger-bg:      var(--bg-sunken);
+  --status-danger-border:  var(--border-strong);
+  --status-success-fg:     var(--fg-1);
+  --status-success-bg:     var(--bg-sunken);
+  --status-success-border: var(--border-strong);
+  --status-warning-fg:     var(--fg-1);
+  --status-warning-bg:     var(--bg-sunken);
+  --status-warning-border: var(--border-strong);
+
+  /* 2.6 按钮 */
+  --action-bg:            var(--fg-1);
+  --action-bg-hover:      color-mix(in srgb, var(--action-bg) 86%, var(--bg-panel));
+  --action-fg:            var(--fg-on-solid);
+  --action-soft-bg:       var(--paper-plain);
+  --action-soft-bg-hover: var(--bg-hover);
+  --action-soft-fg:       var(--fg-1);
+  --action-soft-ring:     var(--fg-1);
+
+  /* 2.7 轨道、刻度、选区、开关、笔记色调、小地图 */
+  --text-selection:     rgb(152 255 0 / .16);
+  --text-selection-ink: var(--fg-1);
+  --rail-bg:            rgb(255 255 255 / .08);
+  --rail-seg:           rgb(255 255 255 / .11);
+  --rail-tick:          var(--rule-paper);
+  --rail-played:        rgb(238 234 228 / .30);
+  --switch-off-bg:      var(--bg-pressed);
+  --switch-off-border:  var(--fg-icon);
+  --note-tone-paper:    transparent;
+  --note-tone-butter:   transparent;
+  --note-tone-mint:     rgb(110 180 140 / .06);
+  --note-tone-lavender: rgb(160 146 220 / .06);
+  --note-tone-blue:     rgb(110 160 210 / .06);
+  --mm-frame:  var(--p-mm-frame);
+  --mm-ground: var(--p-mm-ground);
+  --mm-source: var(--p-mm-source);
+  --mm-quote:  var(--p-mm-quote);
+  --mm-draft:  var(--p-mm-draft);
+  --mm-note:   var(--p-mm-note);
+  --mm-mask:   rgb(26 25 23 / .35);
+  --contextbar-hover:   var(--bg-hover);
+  --contextbar-pressed: var(--bg-pressed);
+  --contextbar-rule:    var(--border-hair);
+  --contextbar-edge:    var(--border-hair);
+  --row-hover:          rgb(255 250 242 / .06);
+
+  /* 2.8 媒体覆盖层与查看器 */
+  --media-fg:          var(--p-desk-media-ink);
+  --media-scrim:       rgb(14 14 13 / .72);
+  --media-text-shadow: 0 1px 2px rgb(0 0 0 / .55), 0 0 12px rgb(0 0 0 / .35);
+  --media-chip:        rgb(20 18 15 / .80);
+  --media-button-bg:   rgb(246 244 238 / .94);
+  --media-button-fg:   var(--p-media-button-ink);
+  --viewer-fg:         var(--p-desk-ink-dark);
+  --viewer-fg-2:       var(--p-desk-viewer-secondary);
+  --viewer-bar:        rgb(42 41 39 / .92);
+  --viewer-rule:       rgb(255 255 255 / .12);
+
+  /* 2.9 暗光投影 */
+  --shadow-c1:         rgb(0 0 0 / .30);
+  --shadow-c2:         rgb(0 0 0 / .44);
+  --shadow-c3:         rgb(0 0 0 / .42);
+  --shadow-paper-1:    rgb(0 0 0 / .25);
+  --shadow-paper-2:    rgb(0 0 0 / .50);
+  --shadow-fair-1:     rgb(0 0 0 / .25);
+  --shadow-fair-2:     rgb(0 0 0 / .55);
+  --shadow-fair-edge:  rgb(0 0 0 / .35);
+  --shadow-chip-edge:  rgb(0 0 0 / .35);
+  --shadow-chip-1:     transparent;
+  --shadow-insert:     0 0 0 1px var(--paper-edge), 0 1px 0 var(--shadow-paper-1);
+  --shadow-chip:       inset 0 1px 0 var(--paper-top-hi), 0 0 0 1px var(--shadow-chip-edge), 0 1px 2px var(--shadow-chip-1);
+
+  --font-mono: 'Field Punct Sans', 'IBM Plex Mono', 'Noto Sans SC Variable', monospace;
+  --fs-ui: 14px;
+  --lh-ui: 22px;
+  --stamp-h: 24px;
+  --stamp-head: 22px;
+  --radius-note: 0;
+  --radius-photo: 3px;
+  --radius-tab: 5px;
+  --radius-jacket: 3px;
+  --radius-stamp: 2px;
+  --radius-icon: 6px;
+  --fw-draft: 450;
+  --hl-from: 79%;
+  --hl-to: 100%;
+  --excerpt-mark-image: none;
+  --excerpt-mark-decoration: underline;
+  --type-card-meta: 400 12px/18px var(--font-ui);
+  --type-card-body: 400 14px/22px var(--font-ui);
+  --type-card-quote: 500 16px/26px var(--font-read);
+  --type-card-mine: 400 14px/22px var(--font-ui);
+  --type-card-note: 400 14px/22px var(--font-note);
+  --type-card-note-title: 500 16px/24px var(--font-note);
+  --type-card-draft-title: 600 23px/30px var(--font-read);
+}
+
+/* ---------- 3. 字体 ---------- */
+:root {
+  --font-ui:       'Noto Sans SC Variable', 'PingFang SC', 'Microsoft YaHei UI', sans-serif;
+  --font-ui-latin: 'Inter Variable', 'Noto Sans SC Variable', 'PingFang SC', 'Microsoft YaHei UI', sans-serif;
+  --font-read:     var(--font-ui);
+  --font-note:     var(--font-ui);
+  --font-num:      var(--font-mono);
+  --font-code:     var(--font-mono);
+
+  --fs-2xs: 11px; --lh-2xs: 16px;
+  --fs-xs:  12px; --lh-xs:  18px;
+  --fs-sm:  13px; --lh-sm:  20px;
+  --fs-md:  14px; --lh-md:  22px;
+  --fs-body: 15px; --lh-body: 24px;
+  --fs-lg:  15px; --lh-lg:  22px;
+  --fs-note: 16px; --lh-note: 1.7;
+  --fs-read: 16px; --lh-read: 1.875;
+  --fs-draft:18px; --lh-draft: 1.9;
+  --fs-h3: 18px; --lh-h3: 26px;
+  --fs-h2: 21px; --lh-h2: 30px;
+  --fs-h1: 23px; --lh-h1: 32px;
+  --fs-title: 23px; --lh-title: 30px;
+  --fs-display: 64px; --lh-display: 76px;
+  --fs-clock: 26px;
+  --measure-read: 34em;
+  --measure-draft: 34em;
+
+  --fw-regular: 400;
+  --fw-book: 450;
+  --fw-medium: 520;
+  --fw-semibold: 600;
+  --fw-display: 500;
+  --fw-text: 400;
+  --fw-read: 420;
+  --fw-card-serif: 450;
+
+  --ls-cjk: 0;
+  --ls-latin-display: -0.02em;
+  --ls-num: 0.01em;
+
+  --type-meta:       var(--fw-book) var(--fs-xs)/var(--lh-xs) var(--font-ui);
+  --type-ui:         var(--fw-book) var(--fs-sm)/var(--lh-sm) var(--font-ui);
+  --type-ui-strong:  var(--fw-medium) var(--fs-sm)/var(--lh-sm) var(--font-ui);
+  --type-body:       var(--fw-regular) var(--fs-body)/var(--lh-body) var(--font-ui);
+  --type-card-title: var(--fw-semibold) var(--fs-lg)/var(--lh-lg) var(--font-ui);
+  --type-note:       var(--fw-regular) var(--fs-note)/var(--lh-note) var(--font-note);
+  --type-mine:       var(--fw-regular) var(--fs-body)/1.65 var(--font-note);
+  --type-read:       var(--fw-text) var(--fs-read)/var(--lh-read) var(--font-ui);
+  --type-draft:      var(--fw-read) var(--fs-draft)/var(--lh-draft) var(--font-read);
+  --type-card-draft: var(--fw-draft) 16px/28px var(--font-read);
+  --type-tag:        600 var(--fs-xs)/1 var(--font-num);
+  --type-kbd:        500 var(--fs-xs)/1 var(--font-num);
+}
+
+/* ---------- 4. 间距（4px 基） ---------- */
+:root {
+  --space-0: 0; --space-1: 2px; --space-2: 4px; --space-3: 6px; --space-4: 8px;
+  --space-5: 12px; --space-6: 16px; --space-7: 20px; --space-8: 24px; --space-9: 32px;
+  --space-10: 40px; --space-11: 48px; --space-12: 64px;
+  --gap-cards: 32px;
+  --gap-thread: 48px;
+}
+
+/* ---------- 5. 圆角 ---------- */
+:root {
+  --radius-tag: 0;
+  --radius-pin: 2px;
+  --radius-paper: 2px;
+  --radius-ctl: 7px;
+  --radius-box: 8px;
+  --radius-tool: 8px;
+  --radius-sheet: 10px;
+}
+
+/* ---------- 6. 阴影 / 材质 ---------- */
+:root {
+  --shadow-none: none;
+  --shadow-paper: inset 0 1px 0 var(--paper-top-hi), 0 0 0 1px var(--paper-edge), 0 1px 1px var(--shadow-paper-1), 0 3px 8px -3px var(--shadow-paper-2);
+  --shadow-paper-lift: 0 0 0 1px var(--border-hair), 0 2px 3px var(--shadow-c1), 0 10px 22px -8px var(--shadow-c2);
+  --shadow-fair: inset 0 1px 0 var(--paper-manuscript-hi), 0 0 0 1px var(--shadow-fair-edge), 0 1px 2px var(--shadow-fair-1), 0 12px 20px -12px var(--shadow-fair-2);
+  --shadow-image-lift: 0 1px 2px var(--shadow-c1), 0 10px 22px -10px var(--shadow-c2);
+  --shadow-tool: 0 0 0 1px var(--border-hair), 0 1px 2px var(--shadow-c1), 0 8px 24px -6px var(--shadow-c3), inset 0 1px 0 var(--border-inner-hi);
+  --shadow-panel: 0 0 0 1px var(--border-hair), 0 24px 60px -18px var(--shadow-c2);
+  --shadow-sheet: 0 0 0 1px var(--border-hair), 0 32px 80px -24px var(--shadow-c2), 0 2px 6px var(--shadow-c1);
+  --shadow-tray: inset 0 1px 2px rgb(0 0 0 / .28), inset 0 0 0 1px var(--border-hair);
+  --sheet-1: 0 12px 0 -4px var(--draft-sheet-1), 0 12px 0 -3px var(--draft-sheet-border);
+  --sheet-2: 0 12px 0 -4px var(--draft-sheet-1), 0 12px 0 -3px var(--draft-sheet-border), 0 24px 0 -9px var(--draft-sheet-2), 0 24px 0 -8px var(--draft-sheet-border);
+}
+
+/* ---------- 7. 层级 z-index ---------- */
+:root {
+  --z-flow-group: -1;
+  --z-flow-label: 2000;
+  --z-flow-group-label: 2001;
+  --z-hud: 10;
+  --z-contextbar: 20;
+  --z-panel: 30;
+  --z-focus-mode: 40;
+  --z-popover: 50;
+  --z-toast: 60;
+  --z-modal: 100;
+  --z-viewer: 110;
+  --z-tooltip: 120;
+}
+
+/* ---------- 8. 动效 ---------- */
+:root {
+  --ease-out:    cubic-bezier(.22, 1, .36, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --ease-drawer: cubic-bezier(.32, .72, 0, 1);
+  --ease-exit:   cubic-bezier(.4, 0, 1, 1);
+  --ease-swing:  cubic-bezier(.34, 1.56, .64, 1);
+  --dur-instant: 0ms;
+  --dur-fast:    120ms;
+  --dur-base:    180ms;
+  --dur-panel:   260ms;
+  --dur-camera:  320ms;
+  --dur-tie:     420ms;
+  --dur-trace:   480ms;
+  --dur-afterglow: 900ms;
+}
+
+/* ---------- 9. 焦点环（桌面端禁用外扩白框，仅保留合法透明占位供组合阴影兼容） ---------- */
+:root {
+  --focus-width: 0px;
+  --focus-offset: 0px;
+  --focus-shadow: 0 0 0 0 transparent;
+  --focus-node-width: 0px;
+  --focus-node-offset: 0px;
+}
+
+/* ---------- 10. 布局与尺寸 ---------- */
+:root {
+  --sidebar-w: 240px;
+  --modal-backdrop-blur: 3px;
+  --sidebar-rail-w: 56px;
+  --topbar-h: 52px;
+  --hud-inset: 16px;
+  --safe-gap: 24px;
+  --toolbar-h: 48px;
+  --navigator-h: 40px;
+  --minimap-w: 208px;
+  --minimap-h: 132px;
+  --contextbar-h: 40px;
+  --contextbar-gap: 10px;
+  --panel-w: 400px;
+  --panel-w-reading: clamp(720px, 72%, 1040px);
+  --tag-h: 24px;
+  --tag-head: 18px;
+  --tag-h-mini: 18px;
+  --tag-head-mini: 7px;
+  --tag-overhang: 0px;
+  --hit-min: 24px;
+  --footer-band-h: 40px;
+  --z: 1;
+  --z-tier: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-panel: 0ms; --dur-camera: 0ms; --dur-tie: 0ms; --dur-trace: 0ms; --dur-afterglow: 240ms; }
+}
+}

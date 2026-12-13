@@ -1,0 +1,192 @@
+@layer components {
+  #root {
+    --radar-size: 40px;
+    --radar-inset: 12px;
+  }
+
+  .radar-host {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: calc(var(--z-hud) + 1);
+  }
+
+  .radar-button {
+    --radar-light: var(--selection-text);
+    --radar-grid: color-mix(in srgb, var(--radar-light) 34%, transparent);
+    position: absolute;
+    inset-inline-end: var(--radar-inset);
+    inset-block-end: var(--radar-inset);
+    display: grid;
+    place-items: center;
+    width: var(--radar-size);
+    height: var(--radar-size);
+    padding: 0;
+    border: 1px solid color-mix(in srgb, var(--radar-light) 48%, transparent);
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 18%, var(--selection-surface), var(--bg-shell-sunken) 65%);
+    box-shadow: inset 0 0 0 2px var(--bg-shell-sunken), 0 0 14px color-mix(in srgb, var(--selection-ring) 24%, transparent);
+    cursor: grab;
+    pointer-events: auto;
+    touch-action: none;
+    user-select: none;
+    transition: border-color 180ms ease-out, box-shadow 180ms ease-out;
+  }
+
+  .studio:has(.canvas-shell) ~ .radar-host .radar-button {
+    inset-block-end: min(
+      calc(var(--toolbar-h) + var(--radar-inset) + var(--radar-map-clearance, 0px) + var(--radar-nav-clearance, 0px)),
+      calc(100% - var(--radar-size))
+    );
+  }
+
+  .studio:has(.canvas-shell .navigator.has-minimap) ~ .radar-host {
+    --radar-map-clearance: calc(var(--minimap-h) + 24px);
+  }
+
+  .studio:has(.workspace-body > .inspector:is(.inspector--video, .inspector--writing-expanded)) ~ .radar-host .radar-button {
+    visibility: hidden;
+  }
+
+  @media (min-width: 821px) {
+    .studio:has(.storyboard-section .storyboard-ai-chat) ~ .radar-host .radar-button {
+      inset-inline-end: calc(clamp(320px, 30vw, 420px) + var(--radar-inset));
+    }
+  }
+
+  @media (max-width: 560px) {
+    .studio:has(.canvas-shell .navigator.is-unfolded) ~ .radar-host { --radar-nav-clearance: 52px; }
+  }
+
+  .radar-button:hover,
+  .radar-button:focus-visible {
+    border-color: var(--radar-light);
+    box-shadow: inset 0 0 0 2px var(--selection-surface), 0 0 18px color-mix(in srgb, var(--selection-ring) 46%, transparent);
+  }
+
+  .radar-button:active { cursor: grabbing; }
+
+  .radar-button__dial {
+    position: relative;
+    width: 28px;
+    height: 28px;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--radar-light) 62%, transparent);
+    border-radius: 50%;
+    background:
+      radial-gradient(circle, transparent 5px, var(--radar-grid) 5.5px 6px, transparent 6.5px),
+      linear-gradient(var(--radar-grid), var(--radar-grid)) center / 100% 1px no-repeat,
+      linear-gradient(var(--radar-grid), var(--radar-grid)) center / 1px 100% no-repeat,
+      var(--bg-shell-sunken);
+    pointer-events: none;
+  }
+
+  .radar-button__dial::after {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--radar-light);
+    box-shadow: 0 0 5px var(--selection-ring);
+    content: '';
+  }
+
+  .radar-button__sweep {
+    position: absolute;
+    inset: 0;
+    background: conic-gradient(
+      from 48deg,
+      transparent 270deg,
+      color-mix(in srgb, var(--selection-ring) 15%, transparent) 308deg,
+      color-mix(in srgb, var(--radar-light) 70%, transparent) 357deg,
+      var(--radar-light) 360deg
+    );
+  }
+
+  @media (max-width: 320px) {
+    #root {
+      --radar-size: 36px;
+      --radar-inset: 6px;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .radar-button__sweep { animation: radar-sweep 4s linear infinite; }
+  }
+
+  @media (forced-colors: active) {
+    .radar-button__dial { border-color: ButtonText; }
+    .radar-button__dial::after { background: ButtonText; }
+    .radar-button__sweep { border-inline-start: 1px solid ButtonText; inset: 0 0 50% 50%; transform-origin: left bottom; }
+  }
+
+  @keyframes radar-sweep {
+    to { transform: rotate(1turn); }
+  }
+}
+
+@layer features {
+  .workspace-body > .video-breakdown,
+  .workspace-body > .storyboard-section .storyboard-section__editor {
+    padding-block-end: calc(var(--radar-size) + var(--radar-inset) * 2);
+  }
+}
+
+@layer components {
+  .radar-panel {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    box-sizing: border-box;
+    width: min(480px, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
+    height: fit-content;
+    pointer-events: auto;
+    overflow: auto;
+    padding: 16px;
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    background: var(--bg-panel);
+    color: var(--fg-1);
+    box-shadow: var(--shadow-sheet);
+    font-size: 13px;
+  }
+  .radar-panel::backdrop { background: var(--bg-scrim); }
+  .radar-panel header, .radar-panel h2, .radar-query, .radar-panel button, .radar-status {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .radar-panel header, .radar-status { justify-content: space-between; }
+  .radar-panel h2 { margin: 0; font-size: 16px; }
+  .radar-panel form { display: grid; gap: 12px; margin-top: 14px; }
+  .radar-filters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+  }
+  .radar-filters label { display: grid; gap: 4px; min-width: 0; color: var(--fg-2); font-size: 12px; }
+  .radar-panel input, .radar-panel select, .radar-panel button {
+    padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border-strong);
+    color: var(--fg-1); background: var(--bg-surface); font: inherit;
+  }
+  .radar-query input { flex: 1; min-width: 0; }
+  .radar-filters :is(input, select) { box-sizing: border-box; width: 100%; min-width: 0; }
+  .radar-account { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .radar-account label { font-size: 12px; color: var(--fg-2); }
+  .radar-account select { flex: 1 1 145px; min-width: 0; text-overflow: ellipsis; }
+  .radar-account button { padding: 6px 8px; color: var(--fg-2); background: transparent; }
+  .radar-panel button { cursor: pointer; }
+  .radar-panel button:disabled { color: var(--fg-disabled); cursor: default; }
+  .radar-panel p { margin: 10px 0; }
+  .radar-panel small { color: var(--fg-2); font-size: 12px; }
+  .radar-panel ol { list-style: none; padding: 0; margin: 0; }
+  .radar-panel li { padding: 10px 0; border-top: 1px solid var(--border-hair); }
+  .radar-panel li button { text-align: left; border: 0; padding: 0; background: transparent; }
+  .radar-panel li svg { flex-shrink: 0; }
+  .radar-panel li small { display: block; margin-top: 4px; }
+}

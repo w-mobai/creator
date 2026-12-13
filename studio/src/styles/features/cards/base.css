@@ -1,0 +1,494 @@
+/* 七类卡片 + 分组托盘（DESIGN_SYSTEM §6.8–6.15）
+   材质、阴影、选中墨线画在 .field-card 根的 ::before 上（C14），概览档隐藏 surface 时纸面仍在。
+   只引用语义令牌；暗光只来自令牌的 light-dark()；视口层内不用 filter / backdrop-filter。 */
+/* W1-E: features/cards.css; original cascade position retained by styles/index.css. */
+@layer features {
+
+  /* ===================================================================
+     0. 壳与纸面
+     =================================================================== */
+  .field-card {
+    --card-bg: var(--paper-plain);
+    --card-edge: 0 0 0 1px var(--paper-edge);
+    --card-ambient-rest: inset 0 1px 0 var(--paper-top-hi), 0 1px 1px var(--shadow-paper-1), 0 3px 8px -3px var(--shadow-paper-2);
+    --card-ambient-lift: inset 0 1px 0 var(--paper-top-hi), 0 2px 3px var(--shadow-paper-1), 0 10px 22px -8px var(--shadow-paper-2);
+    --card-ambient: var(--card-ambient-rest);
+    --card-radius: var(--radius-paper);
+    --card-inset-left: 0px;
+    --card-inset-right: 0px;
+    --card-inset-top: 0px;
+    --card-inset-bottom: 0px;
+    --card-pad-x: 14px;
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    color: var(--fg-1);
+    background: none;
+    border: 0;
+    border-radius: var(--card-radius);
+    box-shadow: none;
+    font: var(--type-body);
+  }
+  .field-card:is(.field-card--video, .field-card--transcript, .field-card--script-analysis) {
+    --card-radius: 6px;
+  }
+  .field-card::before {
+    content: '';
+    position: absolute;
+    inset: var(--card-inset-top) var(--card-inset-right) var(--card-inset-bottom) var(--card-inset-left);
+    z-index: -1;
+    border-radius: var(--card-radius);
+    background: var(--card-bg);
+    box-shadow: var(--card-edge), var(--card-ambient);
+    transition: box-shadow var(--dur-fast) var(--ease-out);
+  }
+  .field-card__surface {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+  .field-transcript__scroll,
+  .script-analysis-card__body {
+    scrollbar-width: thin;
+    scrollbar-gutter: stable;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+
+  /* 悬停：仅加深柔和阴影，不位移卡片，避免缩放画布下产生亚像素抖动 */
+  .field-card:not(.is-hand, .is-overview, .is-readonly):hover {
+    --card-ambient: var(--card-ambient-lift);
+  }
+  /* 选中框画在根伪元素，页签不参与。 */
+  .field-card.is-selected {
+    --card-ambient: var(--card-ambient-lift);
+  }
+  /* 多选：每张卡只画选中框，不抬升（CD-M7） */
+  .react-flow__nodes:has(> .react-flow__node.selected ~ .react-flow__node.selected) .field-card.is-selected {
+    --card-ambient: var(--card-ambient-rest);
+  }
+  .react-flow__nodes:has(> .react-flow__node.selected ~ .react-flow__node.selected) .react-flow__node.selected .field-card__resize-handle,
+  .react-flow__nodes:has(> .react-flow__node.selected ~ .react-flow__node.selected) .react-flow__node.selected .field-card__resize-line {
+    display: none;
+  }
+  /* 多选包围盒（SelectionBounds）：用降饱和 --selection-line 1px 虚线，避免大面积荧光刺眼 */
+  .field-selection-bounds {
+    --pad: calc(8px / var(--z, 1));
+    position: absolute;
+    left: calc(var(--bx) * 1px - var(--pad));
+    top: calc(var(--by) * 1px - var(--pad));
+    width: calc(var(--bw) * 1px + var(--pad) * 2);
+    height: calc(var(--bh) * 1px + var(--pad) * 2);
+    overflow: visible;
+    pointer-events: none;
+  }
+  .field-selection-bounds__rect {
+    fill: none;
+    stroke: var(--selection-line);
+    stroke-width: calc(1.2px / var(--z, 1));
+    stroke-dasharray: calc(4px / var(--z, 1)) calc(4px / var(--z, 1));
+    opacity: .85;
+  }
+  /* 框选松手后 React Flow 自己的选区矩形只作整体拖动的把手，不再另画一个框（K6 类名不变） */
+  .react-flow__nodesselection-rect { opacity: 0; }
+  /* 拖动：跟手 0ms，仅加深阴影，不做放大缩放，确保边缘与吸附参考线 100% 严丝合缝对齐 */
+  .react-flow__node.dragging .field-card {
+    transition: none;
+    --card-ambient: 0 16px 32px -12px var(--shadow-c2);
+  }
+  .react-flow__node.dragging .field-card::before { transition: none; }
+
+  /* 来源被点亮、导入失败、新落位 */
+  .field-card.is-lit-source::before { outline: calc(1.5px / var(--z, 1)) solid var(--zhu); outline-offset: 0; }
+  .field-card:is(.is-failed, .is-media-missing)::before { border: 1px dashed var(--fg-1); }
+  .field-card.is-fresh { animation: field-card-land var(--dur-base) var(--ease-out) both; }
+  .field-card.is-fresh::after {
+    content: '';
+    position: absolute;
+    inset: var(--card-inset-top) var(--card-inset-right) var(--card-inset-bottom) var(--card-inset-left);
+    border-radius: var(--card-radius);
+    border: calc(1.5px / var(--z, 1)) solid var(--selection-line);
+    box-shadow: none;
+    pointer-events: none;
+    animation: field-card-ring 1200ms var(--ease-out) forwards;
+  }
+  @keyframes field-card-land { from { opacity: 0; transform: translateY(6px); } }
+  @keyframes field-card-ring { from { opacity: 1; } to { opacity: 0; } }
+
+  /* 画布卡片只展示 #98FF00 选中框，不叠加外扩白色焦点轮廓。 */
+  .react-flow__node-card:focus,
+  .react-flow__node-card:focus-visible {
+    outline: none;
+  }
+  .react-flow[data-pointer-still] .field-card:not(.is-selected):hover { transform: none; --card-ambient: var(--card-ambient-rest); }
+  .react-flow[data-pointer-still] .field-card--image:not(.is-selected):hover { box-shadow: none; }
+  .react-flow[data-pointer-still] .field-card:not(.is-selected, :focus-within):hover :is(.field-card__actions, .field-card__import-actions) { opacity: 0; }
+  .react-flow[data-pointer-still] .field-card--image:not(:focus-within):hover .field-card__header,
+  .react-flow[data-pointer-still] .field-card--image:not(.is-selected, :focus-within):hover .field-card__image-expand,
+  .react-flow[data-pointer-still] .field-card:hover .field-card__handle:not(.connecting, .connectingto, .valid) { opacity: 0; }
+
+  .field-card .cjk-wrap { word-break: keep-all; overflow-wrap: anywhere; line-break: strict; }
+  .field-card .keep-together { text-wrap-mode: nowrap; }
+
+  /* ===================================================================
+     1. 头部、元信息行、悬停操作
+     =================================================================== */
+  .field-card__header {
+    position: static;
+    display: block;
+    flex: none;
+    min-height: 0;
+    margin: 0;
+    padding: 14px calc(var(--card-pad-x) + 26px) 0 var(--card-pad-x);
+    border: 0;
+    background: none;
+    cursor: grab;
+  }
+  .field-card__header h3:not(.sr-only) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    flex: none;
+    margin: 0;
+    overflow: hidden;
+    font: var(--type-card-title);
+    color: var(--fg-1);
+    white-space: normal;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  .field-card__footer {
+    display: flex;
+    flex: none;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 0;
+    margin-top: auto;
+    padding: 6px var(--card-pad-x) 12px;
+    border: 0;
+    font: var(--type-meta);
+    color: var(--fg-3);
+    cursor: grab;
+  }
+  .field-card__footer.is-empty { display: none; }
+  .field-card__meta-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .field-card__meta-state {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 5px;
+    margin-left: auto;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .field-card__meta-state svg, .field-card__meta-source svg { flex: none; color: var(--fg-icon); }
+  .field-card__meta-state.is-danger { color: var(--status-danger-fg); }
+  .field-card__meta-state.is-live { margin-left: 0; color: var(--fg-2); }
+
+  /* 悬停 / 焦点 / 选中时出现的操作（静置卡面常驻按钮 0 个，P1） */
+  .field-card__actions {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-fast) var(--ease-out);
+    cursor: default;
+  }
+  .field-card:is(:hover, :focus-within, .is-selected) .field-card__actions,
+  .react-flow__node:focus-visible:not([data-focus-source]) > .field-card .field-card__actions { opacity: 1; pointer-events: auto; }
+  .field-card:is(.is-hand, .is-overview) .field-card__actions { display: none; }
+  .react-flow__node.selected > .field-card:not(.is-editing) .field-card__actions:not(:hover, :focus-within, :has([aria-expanded="true"])) { opacity: 0; }
+  .react-flow__node.selected > .field-card .field-card__image-expand:not(:hover, :focus-visible) { opacity: 0; }
+  .field-card__menu-wrap { position: relative; display: flex; flex: none; }
+  .field-card__chip,
+  .field-card__actions .field-card__icon-button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 24px;
+    height: 24px;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-ctl);
+    background: var(--paper-plain);
+    box-shadow: 0 0 0 1px var(--paper-edge);
+    color: var(--fg-2);
+    font: var(--fw-medium) var(--fs-xs)/1 var(--font-ui);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .field-card__chip svg, .field-card__actions .field-card__icon-button svg { color: var(--fg-2); }
+  .field-card__chip:hover,
+  .field-card__actions .field-card__icon-button:hover,
+  .field-card__actions .field-card__icon-button[aria-expanded="true"] {
+    background: linear-gradient(var(--bg-hover), var(--bg-hover)), var(--paper-plain);
+  }
+  .field-card__chip:hover svg,
+  .field-card__actions .field-card__icon-button:is(:hover, [aria-expanded="true"]) svg { color: var(--fg-1); }
+  .field-card__chip.is-text { width: auto; padding: 0 8px 0 6px; color: var(--fg-1); }
+  .field-card__hint { font: var(--type-meta); color: var(--fg-3); white-space: nowrap; padding-right: 2px; }
+  .field-card:is(.field-card--video, .field-card--image, .field-card--note[data-has-cover]) .field-card__actions :is(.field-card__chip, .field-card__icon-button) {
+    background: var(--media-button-bg);
+    box-shadow: 0 0 0 1px var(--paper-edge);
+  }
+  .field-card:is(.field-card--video, .field-card--image, .field-card--note[data-has-cover]) .field-card__actions :is(.field-card__chip, .field-card__icon-button) svg { color: var(--media-button-fg); }
+
+  .field-card .field-card__btn,
+  .field-card .field-card__media-cta {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 28px;
+    min-height: 0;
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--radius-ctl);
+    background: var(--action-soft-bg);
+    color: var(--action-soft-fg);
+    font: var(--fw-medium) var(--fs-xs)/1 var(--font-ui);
+    white-space: nowrap;
+    opacity: 1;
+    box-shadow: none;
+  }
+  .field-card .field-card__btn svg { color: var(--fg-1); }
+  .field-card .field-card__btn:hover:enabled, .field-card .field-card__media-cta:hover { background: var(--action-soft-bg-hover); }
+  .field-card .field-card__btn:disabled { color: var(--fg-disabled); cursor: default; opacity: 1; }
+  .field-card .field-card__btn:disabled svg { color: var(--fg-disabled); }
+  .field-card .field-card__btn--sm { height: 24px; padding: 0 8px; }
+  .field-card .field-card__text-btn {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    height: 24px;
+    margin: 0 -6px 0 0;
+    padding: 0 6px;
+    border: 0;
+    border-radius: var(--radius-ctl);
+    background: none;
+    color: var(--fg-2);
+    font: var(--fw-medium) var(--fs-xs)/1 var(--font-ui);
+    white-space: nowrap;
+  }
+  .field-card .field-card__text-btn:hover { background: var(--bg-hover); color: var(--fg-1); }
+  .field-card__why { font: var(--type-meta); color: var(--fg-3); white-space: nowrap; }
+  .field-card__quiet-link { font: var(--type-meta); color: var(--fg-2); text-decoration: none; white-space: nowrap; }
+  .field-card__quiet-link:hover { color: var(--fg-1); text-decoration: underline; text-underline-offset: 3px; }
+
+  /* ===================================================================
+     2. 连接点与尺寸手柄
+     =================================================================== */
+  .field-card .field-card__handle {
+    z-index: 4;
+    width: 10px;
+    height: 10px;
+    min-width: 0;
+    min-height: 0;
+    border: 1.5px solid var(--fg-2);
+    border-radius: 50%;
+    background: var(--bg-canvas);
+    box-shadow: none;
+    opacity: 0;
+    transition: opacity var(--dur-fast) var(--ease-out);
+  }
+  .field-card .field-card__handle::before { content: ''; position: absolute; inset: -8px; border-radius: 50%; }
+  .field-card:hover .field-card__handle,
+  .field-card .field-card__handle:is(.connecting, .connectingto, .valid) { opacity: 1; }
+  .field-card .field-card__handle:hover { border-color: var(--selection-indicator); }
+  .field-card:is(.is-readonly, .is-hand) .field-card__handle { opacity: 0; pointer-events: none; }
+  .field-card--quote > .react-flow__handle-left { top: 21px; left: 7.6px; }
+  .field-card.field-card--quote > .react-flow__handle-left:not(.connectingto, .valid) { opacity: 0; }
+  .field-card--quote > .react-flow__handle-right { top: 54px; }
+  .field-card__rail > .react-flow__handle-right,
+  .field-card__length-rail > .react-flow__handle-right {
+    top: 50%;
+    right: calc(-1 * var(--card-pad-x));
+  }
+
+  /* 尺寸边线仅保留拖拽热区（透明），避免与选中 #98FF00 外框叠成双层刺眼亮边；四角手柄为暗底绿框 */
+  .field-card .field-card__resize-line {
+    z-index: 6;
+    border-color: transparent;
+  }
+  .field-card .field-card__resize-handle {
+    z-index: 7;
+    box-sizing: border-box;
+    width: 8px;
+    height: 8px;
+    border: 1.5px solid var(--selection-ring);
+    border-radius: 2px;
+    background: var(--bg-panel);
+  }
+  .field-card > .field-card__resize-line:is(.left, .right) { top: var(--card-inset-top); height: calc(100% - var(--card-inset-top) - var(--card-inset-bottom)); }
+  .field-card > .field-card__resize-line.left { left: var(--card-inset-left); }
+  .field-card > .field-card__resize-line.right { left: calc(100% - var(--card-inset-right)); }
+  .field-card > .field-card__resize-line:is(.top, .bottom) {
+    left: var(--card-inset-left);
+    width: calc(100% - var(--card-inset-left) - var(--card-inset-right));
+  }
+  .field-card > .field-card__resize-line.bottom { top: calc(100% - var(--card-inset-bottom)); }
+  .field-card > .field-card__resize-line.top { top: var(--card-inset-top); }
+  .field-card > .field-card__resize-handle.left { left: calc(var(--card-inset-left) * var(--resize-k, 1)); }
+  .field-card > .field-card__resize-handle.right { left: calc(100% - var(--card-inset-right) * var(--resize-k, 1)); }
+  .field-card > .field-card__resize-handle.bottom { top: calc(100% - var(--card-inset-bottom) * var(--resize-k, 1)); }
+  .field-card > .field-card__resize-handle.top { top: calc(var(--card-inset-top) * var(--resize-k, 1)); }
+
+  .field-card[data-stationery][data-lod][data-display] {
+    --card-edge: 0 0 0 1px var(--paper-edge);
+    --card-ambient-rest: inset 0 1px 0 var(--paper-top-hi), 0 1px 1px var(--shadow-paper-1), 0 3px 8px -3px var(--shadow-paper-2);
+    --card-ambient-lift: inset 0 1px 0 var(--paper-top-hi), 0 2px 3px var(--shadow-paper-1), 0 10px 22px -8px var(--shadow-paper-2);
+    box-shadow: none;
+    outline: none;
+  }
+  .field-card[data-stationery="manuscript"][data-lod][data-display] {
+    --card-edge: 0 0 0 1px var(--shadow-fair-edge);
+    --card-ambient-rest: inset 0 1px 0 var(--paper-manuscript-hi), 0 1px 2px var(--shadow-fair-1), 0 12px 20px -12px var(--shadow-fair-2);
+    --card-ambient-lift: inset 0 1px 0 var(--paper-manuscript-hi), 0 2px 3px var(--shadow-fair-1), 0 14px 28px -12px var(--shadow-fair-2);
+  }
+  .field-card[data-stationery][data-lod]::before {
+    display: block;
+    box-shadow: var(--card-edge), var(--card-ambient);
+  }
+  .field-card[data-stationery="photo"]::before { background: none; }
+  .field-card.is-lit-source[data-stationery]::before { outline: calc(1.5px / var(--z, 1)) solid var(--zhu); outline-offset: 0; }
+  .field-card.is-selected[data-stationery]::before {
+    outline: calc(var(--selection-width) / var(--z, 1)) solid var(--selection-ring);
+    outline-offset: calc(1px / var(--z, 1));
+  }
+  .field-card[data-stationery][data-lod] :is(.field-card__surface, .field-card__overview) :where(*),
+  .field-card[data-stationery][data-lod] :is(.field-card__surface, .field-card__overview) :where(*)::before,
+  .field-card[data-stationery][data-lod] :is(.field-card__surface, .field-card__overview) :where(*)::after { box-shadow: none; }
+  .field-card[data-stationery] :is(button, a, input, textarea):focus-visible {
+    outline: none;
+  }
+  .field-card.is-readonly[data-stationery] .field-card__menu-wrap { display: none; }
+  .field-card.is-hand[data-stationery] .field-card__resize-handle,
+  .field-card.is-readonly[data-stationery] .field-card__resize-handle,
+  .field-card.is-readonly[data-stationery] .field-card__resize-line { display: none; }
+  .field-card .char-wrap { word-break: normal; overflow-wrap: anywhere; line-break: strict; text-align: justify; }
+  .field-card .sentence-wrap { text-wrap: wrap; }
+  .field-card[data-lod="full"] .field-card__footer {
+    font: var(--type-card-meta);
+    font-size: max(var(--fs-xs), calc(12px / var(--z-tier, 1)));
+    line-height: 18px;
+  }
+  .field-card[data-lod="full"] :is(.field-card__meta-source, .field-card__meta-state) { height: 18px; line-height: 18px; }
+
+  .field-card[data-stationery="note"][data-lod] .field-card__header { position: static; inset: auto; height: auto; padding: 0; }
+  .field-card[data-stationery="note"][data-lod][data-has-title] .field-card__header { padding: 14px 40px 0 14px; }
+  .field-card[data-stationery="note"][data-lod][data-has-title] .field-card__header h3 { font: var(--type-card-note-title); }
+  .field-card[data-stationery="note"] .field-card__note-content { padding: 14px; }
+  .field-card[data-stationery="note"][data-has-title] .field-card__note-content { padding-top: 6px; }
+  .field-card[data-stationery="note"] .field-card__note-editor { caret-color: var(--fg-1); }
+
+  /* 卡片打组虚线外框（⌘G / ⇧⌘G）：在 ViewportPortal 中跟随画布坐标，线条与上方组名按 --z 反缩放保持恒定屏幕尺寸 */
+  .field-group-bounds-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: -2;
+  }
+  .field-group-bounds {
+    position: absolute;
+    top: 0;
+    left: 0;
+    box-sizing: border-box;
+    border: calc(1.5px / var(--z, 1)) dashed rgb(255 255 255 / .22);
+    border-radius: 14px;
+    background: rgb(255 255 255 / .015);
+    pointer-events: none;
+  }
+  .field-group-bounds.is-selected {
+    border-color: var(--selection-line);
+    background: rgb(152 255 0 / .025);
+    z-index: 1;
+  }
+  .field-group-bounds.is-selectable,
+  .field-group-bounds.is-selectable :is(.field-group-bounds__badge, .field-group-bounds__input) {
+    pointer-events: auto;
+  }
+  :root[data-space-pan] .field-group-bounds.is-selectable,
+  :root[data-space-pan] .field-group-bounds.is-selectable .field-group-bounds__badge {
+    pointer-events: none;
+  }
+  .field-group-bounds.is-draggable,
+  .field-group-bounds.is-draggable .field-group-bounds__badge {
+    cursor: grab;
+  }
+  .field-group-bounds.is-draggable:active,
+  .field-group-bounds.is-draggable .field-group-bounds__badge:active {
+    cursor: grabbing;
+  }
+  .field-group-bounds__badge,
+  .field-group-bounds__input {
+    position: absolute;
+    left: 2px;
+    bottom: calc(100% + 8px / var(--z, 1));
+    box-sizing: border-box;
+    height: 24px;
+    margin: 0;
+    padding: 0 9px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--bg-panel);
+    box-shadow: 0 0 0 1px var(--border-strong);
+    color: var(--fg-2);
+    font: 600 12px/24px var(--font-ui);
+    white-space: nowrap;
+    transform-origin: left bottom;
+    transform: scale(calc(1 / var(--z, 1)));
+    pointer-events: none;
+  }
+  .field-group-bounds__badge {
+    display: block;
+    max-width: 320px;
+    overflow: hidden;
+    text-align: left;
+    text-overflow: ellipsis;
+    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+  }
+  .field-group-bounds__badge:hover {
+    color: var(--fg-1);
+    box-shadow: 0 0 0 1px var(--fg-icon);
+  }
+  .field-group-bounds.is-selected :is(.field-group-bounds__badge, .field-group-bounds__input) {
+    color: var(--selection-text);
+    box-shadow: 0 0 0 1px var(--selection-border-subtle);
+  }
+  .field-group-bounds__input {
+    outline: none;
+    cursor: text;
+  }
+
+  @media (forced-colors: active) {
+    .field-card[data-stationery]::before { outline: 1px solid CanvasText; }
+    .field-card.is-selected[data-stationery]::before { outline-width: calc(2px / var(--z, 1)); }
+  }
+}

@@ -1,0 +1,25 @@
+/* 稿纸书桌 §5：实际视口 / rail 两行。flow-container 矩形已经排除 rail，不再扣 48px。 */
+@layer layout {
+  .canvas-shell { --canvas-rail-h: 0px; container: canvas / inline-size; display: grid; grid-template-rows: minmax(0, 1fr) var(--canvas-rail-h); min-height: 0; background: var(--bg-canvas); }
+  .canvas-shell:has(> .canvas-rail) { --canvas-rail-h: var(--toolbar-h); }
+  .flow-container { position: relative; inset: auto; grid-row: 1; width: 100%; height: 100%; min-height: 0; background: var(--bg-canvas); --xy-background-color: transparent; }
+  .flow-container > .react-flow { --xy-background-color: transparent; }
+  .canvas-shell > .empty-canvas { bottom: var(--canvas-rail-h); }
+}
+@layer components {
+  .canvas-removed-videos {
+    position: absolute;
+    z-index: var(--z-hud);
+    inset-block-start: 12px;
+    inset-inline-end: 12px;
+  }
+  .canvas-removed-videos__count { color: var(--fg-2); font-variant-numeric: tabular-nums; }
+  .canvas-removed-videos:focus-visible { outline: 1px solid var(--focus-ring); outline-offset: 2px; }
+}
+@layer states {
+  /* K8：每个原部件自身的 computed display 都为 none；只隐藏祖先不足。 */
+  .studio:has(.inspector--reading-expanded, .inspector--writing-expanded) .canvas-shell,
+  .canvas-shell:has(.flow-hidden, .outline-view) { --canvas-rail-h: 0px; }
+  .studio:has(.inspector--reading-expanded, .inspector--writing-expanded) :is(.canvas-rail, .canvas-toolbar, .zoom-controls, .react-flow__minimap, .selection-tools, .canvas-hint),
+  .canvas-shell:has(.flow-hidden, .outline-view) :is(.canvas-rail, .canvas-toolbar, .zoom-controls, .react-flow__minimap, .selection-tools, .canvas-hint) { display: none; }
+}

@@ -1,0 +1,65 @@
+/* Centered empty-state prompt directly on the canvas surface when no cards are present. */
+@layer features {
+  .empty-canvas {
+    position: absolute;
+    inset: 0 0 var(--canvas-rail-h, 0px) 0;
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    width: auto;
+    padding: var(--empty-top, 0) var(--empty-right, 0) var(--empty-bottom, 0) var(--empty-left, 0);
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .empty-canvas__inner {
+    display: grid;
+    justify-items: center;
+    width: min(680px, calc(100% - 48px));
+    min-width: 0;
+    pointer-events: none;
+  }
+
+  .empty-canvas__place,
+  .studio .empty-canvas h2.empty-canvas__place {
+    margin: 0;
+    max-width: 100%;
+    font: var(--fw-semibold) clamp(26px, 3vw, 36px)/1.25 var(--font-ui);
+    letter-spacing: 0;
+    color: var(--fg-1);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .empty-canvas__lead,
+  .studio .empty-canvas p.empty-canvas__lead {
+    margin: 16px 0 0;
+    font: var(--fw-regular) 15px/24px var(--font-ui);
+    color: var(--fg-2);
+  }
+
+  .empty-canvas__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 28px;
+  }
+
+  .empty-canvas__actions .btn {
+    pointer-events: auto;
+    height: 38px;
+    padding: 0 18px;
+    gap: 8px;
+    font: var(--fw-semibold) 14px/22px var(--font-ui);
+  }
+
+  .empty-canvas__readonly,
+  .studio .empty-canvas p.empty-canvas__readonly {
+    margin: 20px 0 0;
+    font: var(--fw-regular) 12px/18px var(--font-ui);
+    color: var(--fg-3);
+  }
+
+}

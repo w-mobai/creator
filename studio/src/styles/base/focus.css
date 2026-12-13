@@ -1,0 +1,40 @@
+/* 桌面创作端焦点规范：画布卡片看绿色选中框、菜单看悬停底色、文本输入框保留 1px 细边框，不绘制外扩白圈。 */
+@layer base {
+  :focus,
+  :focus-visible {
+    outline: none;
+  }
+  :is(button, a, summary, [role="button"], [role="menuitem"], [role="option"], [role="tab"], [tabindex]):focus-visible {
+    outline: none;
+  }
+  :is(input, textarea, select):focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 1px var(--border-strong);
+  }
+  [contenteditable="true"]:focus-visible {
+    outline: none;
+  }
+  .react-flow__node:focus,
+  .react-flow__node:focus-visible,
+  .react-flow__pane:focus-visible,
+  .react-flow:focus-visible,
+  [data-testid="canvas"]:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+  :is(.field-menu, .action-menu, .selection-tools, .workspace-search, .status-banner--desk, .field-card-dialog, .btn, .icon-btn, .input, .seg__item, .switch) {
+    --focus-gap: var(--bg-panel);
+    --focus-shadow: 0 0 0 0 transparent;
+  }
+}
+
+/* 系统高对比无障碍模式保底 */
+@layer utilities {
+  @media (forced-colors: active) {
+    :is(button, a, summary, input, textarea, select, [role="button"], [role="menuitem"], [role="option"], [role="tab"], [tabindex], [contenteditable="true"]):focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+    .field-card { outline: 1px solid CanvasText; }
+  }
+}

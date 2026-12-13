@@ -1,0 +1,69 @@
+/* 创作家 · 纯暗光设计令牌（仅保留暗色模式，组件禁止直接引用 --p-* 原始色）。 */
+@layer tokens {
+:root {
+  color-scheme: dark;
+
+  /* 夜灯 · 中性底色与月光墨 */
+  --p-night-cover:  #101412;
+  --p-night-ground: #151917;
+  --p-night-mount:  #1D2220;
+  --p-night-fair:   #232927;
+  --p-night-raised: #262C29;
+  --p-night-hover:  #2A302D;
+  --p-night-bar:    #2C3431;
+  --p-night-soft:   #333B37;
+  --p-night-action: #3A4541;
+  --p-night-grid:   #252B28;
+  --p-night-grid-2: #1D2320;
+
+  /* 蓝晒：出处与可回溯位置 */
+  --p-cyan-on:  #EEF3F7;
+  --p-cyan-300: #8DBBE4;
+  --p-cyan-400: #5E97CC;
+  --p-cyan-500: #2F6DA6;
+  --p-cyan-900: #1E2E3B;
+
+  /* 品牌原点与溯光 */
+  --p-zhu-400:   #EC5F45;
+  --p-light-300: #E6B865;
+  --p-light-150: #D6BD8C;
+  --p-light-50:  #FFF7E8;
+
+  /* 选中荧光青柠色阶：主卡片选框使用 #98FF00，辅助线与表面阶梯降饱和防刺眼 */
+  --p-lime-vivid: #98FF00;
+  --p-lime-300:   #A6F03A;
+  --p-lime-400:   #88DF1C;
+  --p-lime-500:   #78C816;
+
+  /* 稿纸书桌 v2 暗光原始色 */
+  --p-viewer: #0E0E0D;
+  --p-frame-tag-ink: #FFF9EF;
+  --p-desk-desk-dark: #1A1917;
+  --p-desk-shell-dark: #2A2927;
+  --p-desk-shell-sunken-dark: #21201E;
+  --p-desk-panel-dark: #2B2B2A;
+  --p-desk-plain-dark: #33312E;
+  --p-desk-manuscript-dark: #3D3B38;
+  --p-desk-note-dark: #2C2A27;
+  --p-desk-jacket-dark: #262523;
+  --p-desk-wall-dark: #2B2B2A;
+  --p-desk-ink-dark: #EEEAE4;
+  --p-desk-ink-2-dark: #CCC7BF;
+  --p-desk-ink-3-dark: #BAB5AE;
+  --p-desk-edge-dark: #8C8880;
+  --p-desk-stamp-dark: #EC5F45;
+  --p-desk-media-ink: #F7F4EC;
+  --p-media-button-ink: #221F1B;
+  --p-desk-viewer-secondary: #A8A49E;
+  --p-desk-retired-2: #1F2523;
+  --p-desk-retired-4: #1A1F1D;
+
+  /* 小地图预览画板与卡片色阶（取原暗色与提亮色的中间值，柔和区分不刺眼） */
+  --p-mm-frame:  #31302E;
+  --p-mm-ground: #2A2926;
+  --p-mm-source: #4A4743;
+  --p-mm-note:   #56524C;
+  --p-mm-quote:  #605C56;
+  --p-mm-draft:  #6C6861;
+}
+}

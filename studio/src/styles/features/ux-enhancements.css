@@ -1,0 +1,899 @@
+/* Creator UX 100x enhancements: TopBar section switcher, Command Palette, Shortcuts,
+   Canvas QuickBar & Dropzone, Video Speed & Seek Tip, Shot Workbench Filters/Speed,
+   Transcript Search & Follow, Script Analysis Nav, Video Breakdown Toolbar,
+   Storyboard Studio & Shot Sheet, Sidebar Filter & Quick Actions. */
+@layer features {
+  /* ---------- 1. TopBar: Module Switcher & Command Trigger ---------- */
+  .studio .topbar-sections {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    flex: none;
+    padding: 3px;
+    border-radius: var(--radius-ctl);
+    background: var(--bg-shell-sunken);
+    box-shadow: inset 0 0 0 1px var(--border-hair);
+  }
+  .studio .topbar-sections__item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 11px;
+    border: 0;
+    border-radius: calc(var(--radius-ctl) - 2px);
+    background: transparent;
+    color: var(--fg-2);
+    font: var(--fw-medium) 13px/1 var(--font-ui);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  }
+  .studio .topbar-sections__item > svg {
+    display: block;
+    flex: none;
+  }
+  .studio .topbar-sections__item > span {
+    display: block;
+    line-height: 1;
+    text-box: trim-both cap alphabetic;
+  }
+  .studio .topbar-sections__item:hover {
+    background: var(--bg-hover);
+    color: var(--fg-1);
+  }
+  .studio .topbar-sections__item.is-active {
+    background: var(--paper-plain);
+    color: var(--fg-1);
+    box-shadow: var(--shadow-chip);
+  }
+  .studio .topbar-sections__item.is-active > svg {
+    color: var(--selection-text);
+  }
+  .studio .topbar-sections__badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--bg-hover);
+    color: var(--fg-2);
+    font: var(--fw-medium) 11px/1 var(--font-mono);
+    text-box: trim-both cap alphabetic;
+  }
+  .studio .topbar-sections__item.is-active .topbar-sections__badge:not(.is-dot) {
+    background: var(--selection-wash);
+    color: var(--selection-text);
+  }
+  .studio .topbar-sections__badge.is-dot {
+    width: 6px;
+    min-width: 6px;
+    height: 6px;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--selection-indicator);
+  }
+
+  .studio .topbar-search-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 30px;
+    padding: 0 8px 0 10px;
+    border: 0;
+    border-radius: var(--radius-ctl);
+    background: var(--bg-shell-sunken);
+    box-shadow: inset 0 0 0 1px var(--border-hair);
+    color: var(--fg-2);
+    font: var(--fw-book) 13px/1 var(--font-ui);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+  }
+  .studio .topbar-search-trigger:hover {
+    background: var(--paper-plain);
+    color: var(--fg-1);
+    box-shadow: inset 0 0 0 1px var(--border-strong);
+  }
+  .studio .topbar-search-trigger kbd {
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: var(--bg-panel);
+    box-shadow: inset 0 0 0 1px var(--border-hair);
+    color: var(--fg-3);
+    font: var(--type-kbd);
+  }
+  @media (max-width: 1120px) {
+    .studio .topbar-search-trigger__label { display: none; }
+    .studio .topbar-sections__item > span { display: none; }
+    .studio .topbar-sections__item { padding: 0 9px; }
+  }
+
+  /* ---------- 2. Command Palette (⌘K) ---------- */
+  .modal-search {
+    width: min(620px, 100%);
+  }
+  .modal-search > .modal-close {
+    display: none;
+  }
+  .cmd-palette {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    max-height: min(72dvh, 560px);
+  }
+  .cmd-palette__search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border-hair);
+    background: var(--bg-panel);
+  }
+  .cmd-palette__search-icon {
+    flex: none;
+    color: var(--fg-3);
+  }
+  .cmd-palette__input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: var(--fg-1);
+    font: var(--fw-book) 15px/22px var(--font-ui);
+    outline: none;
+  }
+  .cmd-palette__input::placeholder {
+    color: var(--fg-3);
+  }
+  .cmd-palette__list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    padding: 8px;
+    scrollbar-width: thin;
+  }
+  .cmd-palette__group + .cmd-palette__group {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-hair);
+  }
+  .cmd-palette__group-label {
+    padding: 4px 10px 6px;
+    color: var(--fg-3);
+    font: var(--fw-medium) 12px/16px var(--font-ui);
+  }
+  .cmd-palette__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: var(--radius-ctl);
+    background: transparent;
+    color: var(--fg-1);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+  .cmd-palette__item.is-active {
+    background: var(--selection-surface);
+    box-shadow: inset 0 0 0 1px var(--selection-border-subtle);
+  }
+  .cmd-palette__icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-ctl);
+    background: var(--bg-shell-sunken);
+    color: var(--fg-2);
+  }
+  .cmd-palette__item.is-active .cmd-palette__icon {
+    background: var(--selection-wash);
+    color: var(--selection-text);
+  }
+  .cmd-palette__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+  }
+  .cmd-palette__title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font: var(--fw-medium) 14px/20px var(--font-ui);
+    color: var(--fg-1);
+  }
+  .cmd-palette__sub {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font: var(--type-meta);
+    color: var(--fg-3);
+  }
+  .cmd-palette__mark {
+    padding: 0 2px;
+    border-radius: 3px;
+    background: var(--selection-wash);
+    color: var(--selection-text);
+  }
+  .cmd-palette__badge {
+    flex: none;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: var(--bg-shell-sunken);
+    color: var(--fg-2);
+    font: var(--fw-medium) 12px/16px var(--font-mono);
+  }
+  .cmd-palette__kbd {
+    flex: none;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--bg-shell-sunken);
+    box-shadow: inset 0 0 0 1px var(--border-hair);
+    color: var(--fg-2);
+    font: var(--type-kbd);
+  }
+  .cmd-palette__empty {
+    padding: 36px 20px;
+    text-align: center;
+    color: var(--fg-2);
+  }
+  .cmd-palette__empty p {
+    margin: 0 0 6px;
+    font: var(--fw-medium) 14px/20px var(--font-ui);
+    color: var(--fg-1);
+  }
+  .cmd-palette__empty span {
+    font: var(--type-meta);
+    color: var(--fg-3);
+  }
+  .cmd-palette__footer {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 16px;
+    border-top: 1px solid var(--border-hair);
+    background: var(--bg-shell-sunken);
+    color: var(--fg-3);
+    font: var(--type-meta);
+  }
+  .cmd-palette__footer span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .cmd-palette__footer kbd {
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: var(--bg-panel);
+    box-shadow: inset 0 0 0 1px var(--border-hair);
+    color: var(--fg-2);
+    font: var(--type-kbd);
+  }
+
+  /* ---------- 4. Empty Canvas Tips, File Dropzone & Quick Selection Bar ---------- */
+  .empty-canvas__tips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 22px;
+  }
+  .empty-canvas__tip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--bg-shell-sunken);
+    box-shadow: inset 0 0 0 1px var(--border-hair);
+    color: var(--fg-2);
+    font: var(--type-meta);
+  }
+  .empty-canvas__tip.is-interactive {
+    pointer-events: auto;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  }
+  .empty-canvas__tip.is-interactive:hover {
+    background: var(--paper-plain);
+    color: var(--fg-1);
+  }
+  .empty-canvas__tip kbd {
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--paper-plain);
+    color: var(--fg-1);
+    font: var(--type-kbd);
+  }
+
+  .canvas-dropzone {
+    position: absolute;
+    inset: 14px 14px calc(var(--canvas-rail-h, 48px) + 14px) 14px;
+    z-index: var(--z-panel);
+    display: grid;
+    place-items: center;
+    border: 2px dashed var(--selection-ring);
+    border-radius: var(--radius-sheet);
+    background: var(--bg-scrim);
+    pointer-events: none;
+  }
+  .canvas-dropzone__card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 24px 32px;
+    border-radius: var(--radius-sheet);
+    background: var(--bg-panel);
+    box-shadow: var(--shadow-sheet);
+    color: var(--fg-1);
+    text-align: center;
+  }
+  .canvas-dropzone__card svg {
+    color: var(--selection-text);
+  }
+  .canvas-dropzone__card strong {
+    font: var(--fw-semibold) 16px/22px var(--font-ui);
+  }
+  .canvas-dropzone__card span {
+    font: var(--type-meta);
+    color: var(--fg-2);
+  }
+
+  .canvas-quickbar {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    z-index: var(--z-contextbar);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: calc(100% - 32px);
+    padding: 5px 6px;
+    border-radius: var(--radius-tool);
+    background: var(--bg-panel);
+    box-shadow: var(--shadow-tool);
+    transform: translateX(-50%);
+    animation: quickbar-in var(--dur-fast) var(--ease-out);
+  }
+  @keyframes quickbar-in {
+    from { opacity: 0; transform: translate(-50%, -6px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
+  }
+  .canvas-quickbar__count {
+    padding: 0 8px;
+    color: var(--selection-text);
+    font: var(--fw-semibold) 12px/1 var(--font-ui);
+    white-space: nowrap;
+  }
+  .canvas-quickbar__sep {
+    width: 1px;
+    height: 18px;
+    margin: 0 2px;
+    background: var(--border-hair);
+    flex: none;
+  }
+  .canvas-quickbar__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 28px;
+    padding: 0 9px;
+    border: 0;
+    border-radius: calc(var(--radius-ctl) - 1px);
+    background: transparent;
+    color: var(--fg-2);
+    font: var(--fw-medium) 13px/1 var(--font-ui);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  }
+  .canvas-quickbar__btn:hover {
+    background: var(--bg-hover);
+    color: var(--fg-1);
+  }
+  .canvas-quickbar__btn:active {
+    background: var(--bg-pressed);
+    color: var(--fg-1);
+  }
+  .canvas-quickbar__btn.is-danger:hover {
+    background: var(--bg-pressed);
+    color: var(--fg-1);
+  }
+
+  .canvas-removed-videos.is-empty {
+    opacity: .68;
+  }
+  .canvas-removed-videos.is-empty:hover {
+    opacity: 1;
+  }
+  .canvas-removed-videos.has-items {
+    box-shadow: inset 0 0 0 1px var(--border-strong);
+  }
+
+  /* ---------- 5. Video Card Speed Pill & Seek Hover Tooltip ---------- */
+  .field-card .field-card__player .field-card__player-rate {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    height: var(--video-control-size);
+    margin: 0 0 0 auto;
+    padding: 0 calc(var(--video-control-pad) * .9);
+    border: 0;
+    border-radius: 999px;
+    background: var(--video-control-bg);
+    color: var(--media-fg);
+    font: var(--fw-semibold) calc(5px + var(--video-control-size) * .22)/1 var(--font-mono);
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  }
+  .field-card .field-card__player .field-card__player-rate:hover {
+    background: var(--media-chip);
+  }
+  .field-card .field-card__player .field-card__player-rate.is-modified {
+    color: var(--selection-text);
+    box-shadow: inset 0 0 0 1px var(--selection-border-subtle);
+  }
+  .field-card .field-card__player-bar:has(.field-card__player-rate) .field-card__player-icon {
+    margin-inline-start: 0;
+  }
+  .field-card__seek-tip {
+    position: absolute;
+    bottom: calc(var(--video-seek-hit) + 6px);
+    transform: translateX(-50%);
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--media-chip);
+    color: var(--media-fg);
+    font: var(--fw-medium) 12px/16px var(--font-mono);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  /* ---------- 6. Shot Workbench Speed, Filters & Shot Gallery ---------- */
+  .shot-transport__right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .shot-speed-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border-radius: var(--radius-ctl);
+    background: var(--bg-shell-sunken);
+    box-shadow: inset 0 0 0 1px var(--border-hair);
+  }
+  .shot-workbench .shot-speed-btn {
+    min-height: 26px;
+    padding: 0 7px;
+    border-radius: calc(var(--radius-ctl) - 2px);
+    color: var(--fg-3);
+    font: var(--fw-medium) 12px/1 var(--font-mono);
+  }
+  .shot-workbench .shot-speed-btn.is-active {
+    background: var(--paper-plain);
+    color: var(--selection-text);
+    box-shadow: inset 0 0 0 1px var(--selection-border-subtle);
+  }
+  .shot-rail__confirm {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .shot-workbench .shot-rail__delete-all.is-confirm {
+    background: var(--bg-pressed);
+    box-shadow: inset 0 0 0 1px var(--border-strong);
+    color: var(--fg-1);
+  }
+  .shot-rail__filters,
+  .shot-gallery__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 10px;
+  }
+  .shot-workbench .shot-rail__filter,
+  .shot-gallery__filters .shot-rail__filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 24px;
+    padding: 2px 8px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--bg-shell-sunken);
+    box-shadow: inset 0 0 0 1px var(--border-hair);
+    color: var(--fg-2);
+    font: var(--fw-medium) 12px/1 var(--font-ui);
+    cursor: pointer;
+  }
+  .shot-workbench .shot-rail__filter.is-active,
+  .shot-gallery__filters .shot-rail__filter.is-active {
+    background: var(--selection-wash);
+    box-shadow: inset 0 0 0 1px var(--selection-border-subtle);
+    color: var(--selection-text);
+  }
+  .shot-gallery__bar-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .shot-gallery__bar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .shot-gallery__thumb-btn {
+    position: relative;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    cursor: pointer;
+  }
+  .shot-gallery__tag-pill {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    padding: 2px 6px;
+    border-radius: var(--frame-tag-radius);
+    background: var(--frame-tag-bg);
+    color: var(--frame-tag-fg);
+    font: var(--type-meta);
+  }
+  .shot-gallery__lightbox {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+  }
+  .shot-gallery__lightbox-img {
+    display: grid;
+    place-items: center;
+    background: var(--bg-viewer);
+    border-radius: var(--radius-ctl);
+    overflow: hidden;
+  }
+  .shot-gallery__lightbox-img img {
+    display: block;
+    max-width: 100%;
+    max-height: 58dvh;
+    object-fit: contain;
+  }
+  .shot-gallery__lightbox-info {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--fg-2);
+    font: var(--type-meta);
+  }
+
+  /* ---------- 7. Transcript Search, Highlight & Follow Button ---------- */
+  .field-transcript__tool-btn.is-active {
+    background: var(--selection-wash);
+    color: var(--selection-text);
+  }
+  .field-transcript__search {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-bottom: 1px solid var(--rule-paper-soft);
+    background: var(--bg-shell-sunken);
+  }
+  .field-transcript__search-icon {
+    flex: none;
+    color: var(--fg-3);
+  }
+  .field-transcript__search-input {
+    flex: 1;
+    min-width: 0;
+    height: 24px;
+    border: 0;
+    background: transparent;
+    color: var(--fg-1);
+    font: var(--fw-book) 13px/20px var(--font-ui);
+    outline: none;
+  }
+  .field-transcript__search-input::placeholder {
+    color: var(--fg-3);
+  }
+  .field-transcript__search-count {
+    flex: none;
+    color: var(--fg-3);
+    font: var(--fw-medium) 12px/1 var(--font-mono);
+  }
+  .field-transcript__search-nav {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--fg-2);
+    cursor: pointer;
+  }
+  .field-transcript__search-nav:hover {
+    background: var(--bg-hover);
+    color: var(--fg-1);
+  }
+  .field-transcript__line.is-search-current {
+    box-shadow: inset 0 0 0 1px var(--selection-border-subtle);
+    background: var(--selection-wash);
+  }
+  .field-transcript__match {
+    padding: 0 2px;
+    border-radius: 3px;
+    background: var(--selection-wash);
+    color: var(--selection-text);
+  }
+  .field-transcript__follow-btn {
+    position: sticky;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 30px;
+    margin-top: 10px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--bg-panel);
+    box-shadow: var(--shadow-tool), inset 0 0 0 1px var(--border-strong);
+    color: var(--fg-1);
+    font: var(--fw-medium) 13px/1 var(--font-ui);
+    cursor: pointer;
+  }
+  .field-transcript__follow-btn:hover {
+    background: var(--paper-plain);
+  }
+
+  /* ---------- 8. Script Analysis Nav Strip & Golden Line Copy ---------- */
+  .script-analysis-card__wrap {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .script-analysis-card__nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px var(--card-pad-x);
+    border-bottom: 1px solid var(--rule-paper-soft);
+  }
+  .script-analysis-card__chips {
+    display: flex;
+    align-items: center;
+    justify-content: safe center;
+    gap: 4px;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .script-analysis-card__chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    height: 24px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--fg-2);
+    font: var(--fw-medium) 12px/1 var(--font-ui);
+    cursor: pointer;
+  }
+  .script-analysis-card__chip:hover {
+    background: var(--bg-hover);
+    color: var(--fg-1);
+  }
+  .script-analysis-card__chip[aria-current='location'] {
+    background: var(--selection-wash);
+    box-shadow: inset 0 0 0 1px var(--selection-border-subtle);
+    color: var(--selection-text);
+  }
+  .script-analysis-card__chip:focus-visible {
+    outline: 1px solid var(--focus-ring);
+    outline-offset: -1px;
+  }
+  .script-analysis-quote-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .script-analysis-quote-row blockquote {
+    flex: 1;
+    min-width: 0;
+  }
+  .script-analysis-quote-copy {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--fg-3);
+    cursor: pointer;
+    opacity: .65;
+    transition: opacity var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  }
+  .script-analysis-quote-row:hover .script-analysis-quote-copy,
+  .script-analysis-quote-copy:focus-visible {
+    opacity: 1;
+    background: var(--bg-hover);
+    color: var(--fg-1);
+  }
+
+  /* ---------- 9. Video Breakdown Toolbar & Lightbox Nav ---------- */
+  .video-breakdown__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .video-breakdown__title-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .video-breakdown__stats {
+    margin: 0;
+    color: var(--fg-3);
+    font: var(--type-meta);
+  }
+  .video-breakdown__toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .video-breakdown__search {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 8px 0 10px;
+    border-radius: var(--radius-ctl);
+    background: var(--bg-panel);
+    box-shadow: inset 0 0 0 1px var(--border-hair);
+    color: var(--fg-3);
+  }
+  .video-breakdown__search:focus-within {
+    box-shadow: inset 0 0 0 1px var(--border-strong);
+  }
+  .video-breakdown__search input {
+    width: 170px;
+    border: 0;
+    background: transparent;
+    color: var(--fg-1);
+    font: var(--fw-book) 13px/1 var(--font-ui);
+    outline: none;
+  }
+  .video-breakdown__search input::placeholder {
+    color: var(--fg-3);
+  }
+  .video-breakdown__empty-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .video-breakdown__empty-box p {
+    margin: 0;
+  }
+  .breakdown-preview__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .breakdown-preview__nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ---------- 11. Sidebar Filter, Badges & Hover Quick Actions ---------- */
+  .library-filter {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 12px 8px;
+    padding: 0 8px;
+    height: 28px;
+    border-radius: var(--radius-ctl);
+    background: var(--bg-shell-sunken);
+    box-shadow: inset 0 0 0 1px var(--border-hair);
+    color: var(--fg-3);
+  }
+  .library-filter--boards {
+    margin: 0 10px 6px;
+  }
+  .library-filter:focus-within {
+    box-shadow: inset 0 0 0 1px var(--border-strong);
+  }
+  .library-filter input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: var(--fg-1);
+    font: var(--fw-book) 12px/18px var(--font-ui);
+    outline: none;
+  }
+  .library-filter input::placeholder {
+    color: var(--fg-3);
+  }
+  .library-filter__clear {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--fg-3);
+    cursor: pointer;
+  }
+  .library-filter__clear:hover {
+    color: var(--fg-1);
+  }
+  .studio .sidebar .library-item:has(.library-item__badges) {
+    height: auto;
+    min-height: 34px;
+    padding-block: 5px;
+  }
+  .library-item__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+  }
+  .library-item__copy > strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .library-item__badges {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .library-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    color: var(--fg-3);
+    font: var(--fw-medium) 12px/14px var(--font-mono);
+  }
+}

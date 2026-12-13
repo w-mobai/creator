@@ -1,0 +1,48 @@
+{
+  "manifest_version": 3,
+  "name": "创作家抖音雷达",
+  "version": "0.2.0",
+  "description": "把本次抖音搜索的公开作品数据传给本机创作家。",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsSmUnxJEFlGJ2h3DySf8uEo4jMjSY5UNHB5IwwNVfcAHDhClT4sSREjum1CyPU4HOzKiU30FCsQoRGEk3yu1KZEvzCHAhucgxW++z79m/2Z00ns8Zs0yatZirOHSJIkWIru89J618HonhtmBBNuW431LE26PnOwXgwwossUmqqgwrBmg3DTh8crYefcDAsutshsBsHOUKLPZ2fi2B55BJHYzXfijWV8Oibar7Gk1wYogTbL0Lz0/qDxiaBIjLKMNDh0iTnwXrU/+b/0I9qGh4h2hqFfE0U0gzwxG1r2aaaaGx3HU4RaMXorurmPUXQknZGJU1y1KJzuDwE6F61pejwIDAQAB",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1/*"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://127.0.0.1/*"
+      ],
+      "include_globs": [
+        "http://127.0.0.1:*/creator-radar/*"
+      ],
+      "js": [
+        "connect.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://www.douyin.com/search/*"
+      ],
+      "js": [
+        "observe.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://www.douyin.com/search/*"
+      ],
+      "js": [
+        "search.js"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}

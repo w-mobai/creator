@@ -1,0 +1,29 @@
+@layer features {
+  .field-card--video .field-card__overview--video {
+    background: var(--paper-wall);
+    zoom: 1;
+  }
+  .field-card--video .field-card__overview--video .field-card__overview-picture {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--paper-wall);
+  }
+  .field-card--video .field-card__overview--video .field-card__overview-picture > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: none;
+  }
+  .field-card--video .field-card__overview--video.has-picture::after { content: none; }
+  .field-card--video .field-card__overview--video.is-playable:not(.is-playing)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: rgb(0 0 0 / 0.38);
+    pointer-events: none;
+  }
+}

@@ -1,0 +1,506 @@
+/* Video right-side + connector, node connection edges, and transcript card */
+@layer features {
+  /* 1. Invisible React Flow connection handles centered on left/right edges */
+  .field-card > .field-card__flow-handle {
+    width: 6px;
+    height: 6px;
+    min-width: 0;
+    min-height: 0;
+    border: 0;
+    background: transparent;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* 2. Smooth node-to-node connection edge on canvas */
+  .react-flow__edge-path {
+    stroke: var(--fg-3);
+    stroke-width: calc(1.75px / var(--z, 1));
+    fill: none;
+    transition: stroke var(--dur-fast) var(--ease-out);
+  }
+  .react-flow__edge:hover .react-flow__edge-path {
+    stroke: var(--fg-1);
+    stroke-width: calc(2.2px / var(--z, 1));
+  }
+  .react-flow__edge.selected .react-flow__edge-path {
+    stroke: var(--selection-line);
+    stroke-width: calc(2.2px / var(--z, 1));
+  }
+  .react-flow__edge-interaction {
+    stroke-width: calc(16px / var(--z, 1));
+  }
+
+  /* 3. Right-side magnetic + button on video and transcript cards (constant screen size, never scales with zoom) */
+  :is(.field-card--video, .field-card--transcript) > .field-card__plus-connector {
+    --mag-x: 0px;
+    --mag-y: 0px;
+    --plus-size: 17px;
+    position: absolute;
+    top: 50%;
+    left: calc(100% + (var(--plus-anchor-offset) - var(--plus-size) / 2) / var(--z, 1));
+    z-index: 8;
+    display: block;
+    width: var(--plus-size);
+    height: var(--plus-size);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--fg-1);
+    transform: scale(calc(1 / var(--z, 1))) translate3d(var(--mag-x), calc(-50% + var(--mag-y)), 0);
+    transform-origin: 0 0;
+    opacity: 0;
+    pointer-events: none;
+    cursor: grab;
+    touch-action: none;
+    will-change: transform, opacity;
+    transition:
+      opacity var(--dur-fast) var(--ease-out),
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  :is(.field-card--video, .field-card--transcript) > .field-card__plus-connector.is-dragging {
+    cursor: grabbing;
+  }
+  :is(.field-card--video, .field-card--transcript) > .field-card__plus-connector.is-magnetic {
+    transition:
+      opacity var(--dur-fast) var(--ease-out),
+      transform 85ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  :is(.field-card--video, .field-card--transcript) > .field-card__plus-connector > .field-card__plus-disc {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border: 1px solid var(--border-strong);
+    border-radius: 50%;
+    background: var(--paper-plain);
+    color: inherit;
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.16);
+    transition:
+      transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out),
+      box-shadow var(--dur-fast) var(--ease-out);
+  }
+  :is(.field-card--video, .field-card--transcript) > .field-card__plus-connector::before {
+    content: '';
+    position: absolute;
+    inset: -6px -6px -6px -8px;
+  }
+  :is(.field-card--video, .field-card--transcript) > .field-card__plus-connector:is(.is-magnetic, :hover)::before {
+    inset: -10px -10px -10px -8px;
+  }
+  :is(.field-card--video, .field-card--transcript):not(.is-hand):is(:hover, :focus-within, .is-selected) > .field-card__plus-connector,
+  :is(.field-card--video, .field-card--transcript):not(.is-hand) > .field-card__plus-connector:is(.is-near, .is-open) {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  :is(.field-card--video, .field-card--transcript) > .field-card__plus-connector:is(:hover, .is-magnetic, .is-open) > .field-card__plus-disc {
+    background: var(--bg-panel);
+    border-color: var(--selection-indicator);
+    color: var(--selection-text);
+    transform: scale(1.1);
+    box-shadow: 0 4px 14px rgb(0 0 0 / 0.24);
+  }
+  :is(.field-card--video, .field-card--transcript) > .field-card__plus-connector svg {
+    color: currentColor;
+  }
+
+  /* 3b. Live dragged / tethered connection curve overlay */
+  .field-plus-wire {
+    position: fixed;
+    inset: 0;
+    z-index: 8995;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .field-plus-wire__path {
+    fill: none;
+    stroke: var(--fg-2);
+    stroke-width: 2px;
+    stroke-linecap: round;
+    transition: stroke 100ms var(--ease-out);
+  }
+  .field-plus-wire__path.is-snapped {
+    stroke: var(--selection-line);
+    stroke-width: 2.25px;
+  }
+  .field-plus-wire__path.is-muted {
+    stroke: var(--fg-3);
+    stroke-dasharray: 5 5;
+    opacity: 0.55;
+  }
+  .field-plus-wire__origin {
+    fill: var(--selection-indicator);
+  }
+  .field-plus-wire__tip {
+    fill: var(--bg-panel);
+    stroke: var(--selection-indicator);
+    stroke-width: 2px;
+  }
+  .field-plus-wire__tip.is-snapped {
+    fill: var(--selection-ring);
+    stroke: var(--selection-ring);
+  }
+  .field-plus-wire__target {
+    fill: none;
+    stroke: var(--selection-ring);
+    stroke-width: 1.75px;
+    stroke-dasharray: 6 4;
+    opacity: 0.9;
+  }
+
+  /* 4. Portalled + connection menu */
+  .field-plus-menu {
+    position: fixed;
+    z-index: 9000;
+    min-width: 184px;
+    padding: 6px;
+    border-radius: 10px;
+    background: var(--bg-panel);
+    box-shadow: 0 0 0 1px var(--border-hair), 0 12px 28px -6px rgb(0 0 0 / 0.24);
+    color: var(--fg-1);
+    font: 400 13px/18px var(--font-ui);
+    animation: field-plus-pop 120ms var(--ease-out);
+  }
+  @keyframes field-plus-pop {
+    from { opacity: 0; transform: translateX(-4px) scale(0.97); }
+    to { opacity: 1; transform: translateX(0) scale(1); }
+  }
+  .field-plus-menu__header {
+    padding: 4px 8px 6px;
+    font: 500 11px/14px var(--font-ui);
+    color: var(--fg-3);
+    user-select: none;
+  }
+  .field-plus-menu__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 7px 8px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--fg-1);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+  .field-plus-menu__item:hover,
+  .field-plus-menu__item:focus-visible {
+    background: var(--bg-hover);
+    outline: none;
+  }
+  .field-plus-menu__icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: var(--selection-wash);
+    color: var(--selection-text);
+  }
+  .field-plus-menu__body {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+  .field-plus-menu__title {
+    font: 600 13px/18px var(--font-ui);
+    color: var(--fg-1);
+  }
+  .field-plus-menu__desc {
+    font: 400 11px/15px var(--font-ui);
+    color: var(--fg-3);
+  }
+
+  /* 5. Transcript card (balanced 20px/32px typography) */
+  .field-card.field-card--transcript {
+    --card-bg: var(--paper-plain);
+  }
+  .field-card.field-card--transcript[data-stationery][data-lod] > .field-card__header {
+    position: absolute;
+    inset: auto auto calc(100% + 6px / var(--z, 1)) 0;
+    z-index: 2;
+    display: block;
+    width: calc(100% * var(--z, 1));
+    height: 16px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    zoom: 1;
+    transform: scale(calc(1 / var(--z, 1)));
+    transform-origin: left bottom;
+    overflow: hidden;
+    white-space: nowrap;
+    cursor: grab;
+  }
+  .field-card.field-card--transcript[data-stationery][data-lod] > .field-card__header h3:not(.sr-only) {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    height: 16px;
+    margin: 0;
+    zoom: 1;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    text-wrap: nowrap;
+    word-break: keep-all;
+    overflow-wrap: normal;
+    -webkit-line-clamp: unset;
+    font: 500 11.5px/16px var(--font-ui);
+    letter-spacing: 0;
+    color: var(--fg-2);
+  }
+  .field-card.field-card--transcript[data-stationery][data-lod]:is(:hover, .is-selected) > .field-card__header h3:not(.sr-only) {
+    color: var(--fg-1);
+  }
+  .field-card--transcript .field-card__surface {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 200px;
+    padding: 0;
+    overflow: hidden;
+    border-radius: var(--card-radius);
+  }
+  .field-card--transcript .field-card__footer {
+    display: none;
+  }
+  .field-transcript {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+  .field-transcript--state {
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 32px 24px;
+    text-align: center;
+  }
+  .field-transcript__spinner,
+  .field-transcript__alert {
+    color: var(--fg-2);
+  }
+  .field-transcript__status-text {
+    margin: 0;
+    max-width: 320px;
+    font: 400 15.5px/24px var(--font-ui);
+    color: var(--fg-2);
+  }
+  .field-transcript__bar {
+    width: min(200px, 80%);
+    height: 3.5px;
+    border-radius: 99px;
+    overflow: hidden;
+    background: var(--rail-bg);
+  }
+  .field-transcript__bar > span {
+    display: block;
+    height: 100%;
+    background: var(--selection-indicator);
+    transition: width var(--dur-base) var(--ease-out);
+  }
+  .field-transcript__bar.is-indeterminate > span {
+    width: 35%;
+    animation: field-card-sweep 1.5s var(--ease-in-out) infinite alternate;
+  }
+  .field-transcript__toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex: none;
+    height: 42px;
+    padding: 0 18px;
+    border-bottom: 1px solid var(--rule-paper-soft);
+  }
+  .field-transcript__meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font: 500 13.5px/20px var(--font-ui);
+    color: var(--fg-3);
+  }
+  .field-transcript__sync-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 20px;
+    margin-left: 4px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: var(--selection-wash);
+    box-shadow: inset 0 0 0 1px var(--selection-border-subtle);
+    color: var(--selection-text);
+    font: 600 11.5px/1 var(--font-ui);
+  }
+  .field-transcript__sync-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--selection-indicator);
+  }
+  .field-transcript__toolbar-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .field-transcript__tool-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 28px;
+    padding: 0 9px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--fg-2);
+    font: 500 13.5px/1 var(--font-ui);
+    cursor: pointer;
+  }
+  .field-transcript__tool-btn:hover {
+    background: var(--bg-hover);
+    color: var(--fg-1);
+  }
+  .field-transcript__scroll {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 15px 18px 20px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    user-select: text;
+    cursor: auto;
+  }
+  .field-transcript__lines {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .field-transcript__line {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: 12px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      box-shadow var(--dur-fast) var(--ease-out),
+      opacity var(--dur-fast) var(--ease-out);
+  }
+  .field-transcript.is-syncing .field-transcript__line:not(.is-active):not(:hover) {
+    opacity: 0.68;
+  }
+  .field-transcript__line:hover {
+    background: var(--row-hover);
+  }
+  .field-transcript__line.is-active {
+    background: var(--selection-surface);
+    box-shadow: inset 3px 0 0 var(--selection-indicator), inset 0 0 0 1px var(--selection-border-subtle);
+  }
+  .field-transcript__line.is-active .field-transcript__time {
+    background: var(--selection-wash);
+    color: var(--selection-text);
+    font-weight: 600;
+    box-shadow: inset 0 0 0 1px var(--selection-border-subtle);
+  }
+  .field-transcript__line.is-active .field-transcript__text {
+    color: var(--fg-1);
+    font-weight: 500;
+  }
+  .field-transcript__word {
+    border-radius: 3px;
+    transition:
+      color 90ms var(--ease-out),
+      background-color 90ms var(--ease-out),
+      opacity 90ms var(--ease-out);
+  }
+  .field-transcript__word.is-spoken {
+    color: var(--fg-1);
+    opacity: 1;
+  }
+  .field-transcript__word.is-current {
+    color: var(--selection-text);
+    background: rgb(152 255 0 / 0.16);
+    opacity: 1;
+  }
+  .field-transcript__word.is-upcoming {
+    color: var(--fg-2);
+    opacity: 0.52;
+  }
+  .field-transcript__word:hover {
+    color: var(--fg-1);
+    opacity: 1;
+  }
+  .field-transcript__time {
+    padding: 3px 8px;
+    border: 0;
+    border-radius: 5px;
+    background: var(--action-soft-bg);
+    color: var(--fg-2);
+    font: 500 14px/22px var(--font-num);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out),
+      box-shadow var(--dur-fast) var(--ease-out);
+  }
+  .field-transcript__time:hover:enabled {
+    background: var(--selection-wash);
+    color: var(--selection-text);
+    box-shadow: inset 0 0 0 1px var(--selection-border-subtle);
+  }
+  .field-transcript__time:disabled {
+    cursor: default;
+    opacity: 0.7;
+  }
+  .field-transcript__text {
+    font: 400 20px/32px var(--font-ui);
+    color: var(--fg-1);
+    overflow-wrap: anywhere;
+  }
+  .field-transcript__plain {
+    margin: 0;
+    font: 400 20px/32px var(--font-ui);
+    color: var(--fg-2);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .field-card--transcript .field-card__overview--transcript {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 15px;
+    background: var(--paper-plain);
+    overflow: hidden;
+  }
+  .field-card--transcript .field-card__overview--transcript p {
+    margin: 0;
+    font: 400 17px/27px var(--font-ui);
+    color: var(--fg-2);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 6;
+    overflow: hidden;
+  }
+}

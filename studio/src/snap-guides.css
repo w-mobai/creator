@@ -1,0 +1,4 @@
+.snap-guides { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 8; }
+.snap-guides line { stroke: var(--selection-line); stroke-width: 1; stroke-dasharray: 4 3; opacity: .75; vector-effect: non-scaling-stroke; }
+.flow-container.is-panning .react-flow__nodesselection,
+.flow-container.is-panning .react-flow__nodesselection-rect { pointer-events: none !important; }

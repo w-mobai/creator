@@ -1,0 +1,13 @@
+/* W1-E: features/lod.css; original cascade position retained by styles/index.css. */
+@layer features {
+
+  /* 不占版面的部件：随档位补偿（连接点在屏幕上仍 ≥ 24；尺寸手柄已直接按 --z 恒定屏幕尺寸绘制） */
+  .field-card[data-lod="simple"] > .field-card__handle,
+  .field-card[data-lod="simple"] .field-card__duration,
+  .field-card[data-lod="simple"] .field-card__live,
+  .field-card[data-lod="simple"] .field-card__media-cta,
+  .field-card[data-lod="simple"] .field-card__media-placeholder,
+  .field-card[data-lod="simple"] .field-card__problem,
+  .field-card--frame[data-lod="simple"] .field-card__header,
+  .field-card--image[data-lod="simple"] .field-card__header h3:not(.sr-only) { zoom: var(--lod-k); }
+}
